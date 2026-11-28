@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ЮЖНЫЙ ВАЙБ — Лаунж-бар и ИИ-официант</title>
+  <style>
+    :root {
+      --sand-bg: #f6f1e7;
+      --linen-card: #fcfaf5;
+      --linen-soft: #efe9dc;
+      --ink-main: #2d3738;
+      --ink-muted: #667375;
+      --sea-sage: #4d7c7a;
+      --sea-sage-soft: #e2ecea;
+      --terracotta: #b9775e;
+      --terracotta-soft: #f5e7e1;
+      --sun-warm: #c99652;
+      --sun-soft: #f7efe0;
+      --border-soft: #e2dacb;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-soft: 0 8px 24px rgba(45, 55, 56, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #f3ede0 0%, #f8f4ec 55%, #eef3f1 100%);
+      color: var(--ink-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+
+    .topbar, .filters-card, .dish-card, .panel {
+      background: var(--linen-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .topbar {
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .brand-eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--sea-sage);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .brand-title {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ink-main);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .location-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--linen-soft);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+    }
+
+    .location-box label {
+      font-size: 13px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    select, input[type="text"] {
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 14px;
+      color: var(--ink-main);
+      outline: none;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--sea-sage);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tab-btn {
+      background: var(--linen-card);
+      border: 1px solid var(--border-soft);
+      color: var(--ink-muted);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--sea-sage);
+      border-color: var(--sea-sage);
+      color: #fff;
+    }
+
+    .promo-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .promo-pill {
+      background: var(--linen-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--ink-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .promo-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--sea-sage);
+      flex-shrink: 0;
+    }
+
+    .promo-dot.warm {
+      background: var(--terracotta);
+    }
+
+    .filters-card {
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .filter-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chip-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .chip {
+      background: var(--linen-soft);
+      border: 1px solid var(--border-soft);
+      color: var(--ink-main);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chip.active-cat {
+      background: var(--ink-main);
+      border-color: var(--ink-main);
+      color: #fff;
+    }
+
+    .chip.active-allergy {
+      background: var(--terracotta-soft);
+      border-color: var(--terracotta);
+      color: #7c422c;
+      font-weight: 600;
+    }
+
+    .main-grid, .barman-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid, .barman-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .dish-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s ease;
+    }
+
+    .dish-card.unavailable {
+      opacity: 0.52;
+      background: #f2eee6;
+    }
+
+    .dish-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .dish-cat {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--sea-sage);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .dish-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink-main);
+      margin-top: 2px;
+    }
+
+    .dish-price {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-main);
+      background: var(--linen-soft);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+
+    .dish-desc {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--sea-sage-soft);
+      color: #2f5755;
+      font-weight: 500;
+    }
+
+    .tag.warn {
+      background: var(--sun-soft);
+      color: #7c5823;
+    }
+
+    .tag.stop {
+      background: var(--terracotta-soft);
+      color: #7c422c;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid #ece5d8;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--sea-sage);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--linen-soft);
+      color: var(--ink-main);
+      border: 1px solid var(--border-soft);
+    }
+
+    .btn-warm {
+      background: var(--terracotta);
+      color: #fff;
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel {
+      padding: 16px;
+    }
+
+    .panel-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    .chat-box {
+      max-height: 310px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+      margin-bottom: 10px;
+    }
+
+    .msg {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      max-width: 92%;
+    }
+
+    .msg.ai {
+      background: var(--linen-soft);
+      color: var(--ink-main);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.user {
+      background: var(--sea-sage-soft);
+      color: #21403e;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .rec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .rec-item {
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .quick-btn {
+      background: var(--linen-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      color: var(--ink-main);
+      cursor: pointer;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-form input {
+      flex: 1;
+    }
+
+    .cart-items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cart-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--linen-soft);
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .summary-line.discount {
+      color: var(--sea-sage);
+      font-weight: 600;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 17px;
+      font-weight: 700;
+      padding-top: 8px;
+      margin-top: 6px;
+      border-top: 1px dashed var(--border-soft);
+      margin-bottom: 12px;
+    }
+
+    .tips-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tip-btn {
+      flex: 1;
+      padding: 6px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--linen-soft);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .tip-btn.active {
+      background: var(--sea-sage);
+      color: #fff;
+      border-color: var(--sea-sage);
+    }
+
+    .status-banner {
+      background: var(--sea-sage-soft);
+      border: 1px solid #bfd6d2;
+      color: #254846;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .order-card {
+      background: var(--linen-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .order-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .stop-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-bottom: 1px solid #ece5d8;
+      font-size: 13px;
+    }
+
+    .stop-row:last-child {
+      border-bottom: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .footnote {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <div class="brand-eyebrow">Побережье Туапсинского района • Сезон 2026</div>
+        <h1 class="brand-title">ЮЖНЫЙ ВАЙБ</h1>
+        <div class="brand-sub">Пляжный лаунж-бар • Напитки, чаи, лимонады и кальяны • ИИ-официант</div>
+      </div>
+
+      <div class="location-box">
+        <label for="spotSelect">Ваша точка:</label>
+        <select id="spotSelect">
+          <option value="Стол №1 (веранда)">Стол №1 (веранда)</option>
+          <option value="Стол №2 (у моря)">Стол №2 (у моря)</option>
+          <option value="Стол №4 (в тени)">Стол №4 (в тени)</option>
+          <option value="Пляж • Шезлонг А-3">Пляж • Шезлонг А-3</option>
+          <option value="Пляж • Зона B-7">Пляж • Зона B-7</option>
+        </select>
+        <select id="timeSimSelect" title="Имитация времени суток для проверки дневной акции">
+          <option value="day">День (до 17:00)</option>
+          <option value="evening">Вечер (после 17:00)</option>
+        </select>
+      </div>
+    </header>
+
+    <div class="nav-tabs">
+      <button class="tab-btn active" data-tab="guest">Меню и ИИ-официант</button>
+      <button class="tab-btn" data-tab="barman">Экран бармена и стоп-лист</button>
+    </div>
+
+    <div class="promo-strip">
+      <div class="promo-pill">
+        <span class="promo-dot"></span>
+        <span><strong>Акция «2 + 1» на коктейли:</strong> при заказе трёх коктейлей самый недорогой — за 0 ₽.</span>
+      </div>
+      <div class="promo-pill">
+        <span class="promo-dot warm"></span>
+        <span><strong>До 17:00 скидка 10% на кальяны</strong> и бесплатная доставка по пляжу от 500 ₽.</span>
+      </div>
+    </div>
+
+    <section id="guestSection">
+      <div class="filters-card">
+        <div class="filter-label">Категории меню</div>
+        <div class="chip-row" id="categoryChips"></div>
+
+        <div class="filter-label">Фильтр по аллергенам и ограничениям</div>
+        <div class="chip-row" id="allergyChips"></div>
+      </div>
+
+      <div class="main-grid">
+        <div>
+          <div class="menu-grid" id="menuGrid"></div>
+          <p class="footnote">
+            При сильных пищевых аллергиях уточняйте детали у сотрудника бара: на кухне и в баре возможен контакт ингредиентов.
+          </p>
+        </div>
+
+        <aside class="side-stack">
+          <div class="panel">
+            <div class="panel-title">ИИ-официант «Южный вайб»</div>
+            <div class="panel-sub">Подскажет состав, учтёт аллергию, посоветует напиток или кальян и подскажет про пляж</div>
+
+            <div class="quick-prompts" id="quickPrompts"></div>
+            <div class="chat-box" id="chatBox"></div>
+
+            <form class="chat-form" id="chatForm">
+              <input type="text" id="chatInput" placeholder="Например: чай без мёда или кальян новичку..." autocomplete="off" />
+              <button class="btn btn-primary" type="submit">Спросить</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">Ваш счёт</div>
+            <div class="panel-sub" id="cartSpotLabel">Точка: Стол №1 (веранда)</div>
+
+            <div class="cart-items" id="cartItems"></div>
+
+            <div class="filter-label">Чаевые команде</div>
+            <div class="tips-row" id="tipsRow">
+              <button type="button" class="tip-btn active" data-tip="0">0%</button>
+              <button type="button" class="tip-btn" data-tip="5">5%</button>
+              <button type="button" class="tip-btn" data-tip="10">10%</button>
+              <button type="button" class="tip-btn" data-tip="15">15%</button>
+            </div>
+
+            <div class="summary-line">
+              <span>Позиции</span>
+              <span id="subtotalText">0 ₽</span>
+            </div>
+            <div class="summary-line discount" id="cocktailPromoLine" style="display:none;">
+              <span>Акция «2+1» на коктейли</span>
+              <span id="cocktailDiscountText">−0 ₽</span>
+            </div>
+            <div class="summary-line discount" id="hookahPromoLine" style="display:none;">
+              <span>Скидка 10% на кальяны до 17:00</span>
+              <span id="hookahDiscountText">−0 ₽</span>
+            </div>
+            <div class="summary-line">
+              <span>Чаевые</span>
+              <span id="tipText">0 ₽</span>
+            </div>
+            <div class="summary-total">
+              <span>К оплате</span>
+              <span id="totalText">0 ₽</span>
+            </div>
+
+            <button class="btn btn-warm" id="payBtn">Оплатить заказ (демо СБП)</button>
+            <div id="orderStatusBox"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="barmanSection" class="hidden">
+      <div class="barman-grid">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+            <div>
+              <div class="panel-title">Заказы гостей</div>
+              <div class="panel-sub" style="margin-bottom:0;">Меняйте статус по мере приготовления и выдачи</div>
+            </div>
+            <button class="btn btn-secondary" id="addTestOrderBtn">+ Тестовый заказ</button>
+          </div>
+          <div id="barmanOrdersList"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Управление стоп-листом</div>
+          <div class="panel-sub">Выключите позицию, если закончился ингредиент — она сразу скроется у гостей</div>
+          <div id="stopListContainer"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const MENU_DATA = [
+      { id: "mojito", name: "Мохито", category: "Коктейли", price: 270, isCocktail: true, isHookah: false, available: true, ingredients: "Лайм, мята, сахарный сироп, содовая, лёд", allergens: ["цитрус"], note: "Освежающий классический микс" },
+      { id: "pina_colada", name: "Пина Колада", category: "Коктейли", price: 310, isCocktail: true, isHookah: false, available: true, ingredients: "Кокосовое молоко, ананасовый сок, кокосовый сироп, долька ананаса", allergens: ["кокос"], note: "Мягкий тропический вкус" },
+      { id: "long_island", name: "Лонг Айленд", category: "Коктейли", price: 320, isCocktail: true, isHookah: false, available: true, ingredients: "Чайный и цитрусовый экстракт (апельсин, лимон, лайм), сахарный сироп, кола, лёд", allergens: ["цитрус", "кофеин"], note: "Насыщенный пряно-цитрусовый вкус" },
+      { id: "old_pal", name: "Старый приятель", category: "Коктейли", price: 300, isCocktail: true, isHookah: false, available: true, ingredients: "Пряный травяной экстракт с нотами дуба, красный вермут, апельсиновый биттер, цедра", allergens: ["цитрус"], note: "Глубокий пряный профиль" },
+      { id: "classic_cocktail", name: "Классический коктейль", category: "Коктейли", price: 290, isCocktail: true, isHookah: false, available: true, ingredients: "Виноградный экстракт, апельсиновый кордиал, вишнёвый сироп, лимонный сок, сахарная каёмка", allergens: ["цитрус"], note: "Сбалансированный кисло-сладкий вкус" },
+      { id: "shaman", name: "Shaman", category: "Авторские коктейли", price: 330, isCocktail: true, isHookah: false, available: true, ingredients: "Грейпфрутовый дистиллят, кордиал из розового перца, красный биттер, тоник, цедра", allergens: ["цитрус"], note: "Фирменный цитрусово-пряный вкус" },
+      { id: "yuzhny_vaib_mix", name: "Южный вайб", category: "Авторские коктейли", price: 320, isCocktail: true, isHookah: false, available: true, ingredients: "Можжевеловый экстракт, маракуйя, свежая мята, сахарный сироп, содовая", allergens: [], note: "Фирменный тропический микс бара" },
+      { id: "opyt", name: "Опыт", category: "Авторские коктейли", price: 330, isCocktail: true, isHookah: false, available: true, ingredients: "Красный биттер, свежий грейпфрутовый сок, сухое игристое, грейпфрутовое желе", allergens: ["цитрус"], note: "Лёгкая игристая текстура и цитрус" },
+      { id: "bumble", name: "Бамбл", category: "Холодный кофе", price: 310, isCocktail: false, isHookah: false, available: true, ingredients: "Эспрессо, апельсиновый сок, карамельный сироп, лёд (175–272 ккал)", allergens: ["кофеин", "цитрус"], note: "Хит среди холодного кофе" },
+      { id: "like_frappe", name: "Лайкфраппе", category: "Холодный кофе", price: 290, isCocktail: false, isHookah: false, available: true, ingredients: "Эспрессо, молоко, лёд, сироп (ваниль, карамель, шоколад, кокос, орех)", allergens: ["кофеин", "лактоза", "орехи", "кокос"], note: "189–257 ккал" },
+      { id: "frappe", name: "Фраппе", category: "Холодный кофе", price: 290, isCocktail: false, isHookah: false, available: true, ingredients: "Взбитый холодный кофе, молоко, лёд, сироп (ваниль, карамель, кокос, орех)", allergens: ["кофеин", "лактоза", "орехи", "кокос"], note: "Нежная пенка и охлаждение в жару" },
+      { id: "home_lemonade", name: "Домашний лимонад", category: "Лимонады", price: 260, isCocktail: false, isHookah: false, available: true, ingredients: "Свежий лимон, апельсин, сахар, газированная вода", allergens: ["цитрус"], note: "Без красителей" },
+      { id: "citrus_mix", name: "Цитрусовый микс", category: "Лимонады", price: 280, isCocktail: false, isHookah: false, available: true, ingredients: "Лимон, лайм, апельсин, мята, газированный лимонад", allergens: ["цитрус"], note: "Максимальная свежесть в жару" },
+      { id: "berry_lemonade", name: "Ягодный лимонад", category: "Лимонады", price: 290, isCocktail: false, isHookah: false, available: true, ingredients: "Клубника, малина или смородина на выбор, сахарный сироп, лимонный сок, газированная вода", allergens: ["цитрус"], note: "Натуральные ягоды" },
+      { id: "milkshake_classic", name: "Милкшейк классический", category: "Милкшейки", price: 290, isCocktail: false, isHookah: false, available: true, ingredients: "Пломбир, молоко 3,2%, фрукты/ягоды или сироп (ваниль, шоколад, клубника, банан, карамель)", allergens: ["лактоза"], note: "89–120 ккал на 100 г" },
+      { id: "milkshake_pp", name: "ПП-милкшейк", category: "Милкшейки", price: 330, isCocktail: false, isHookah: false, available: true, ingredients: "Растительное молоко (миндальное или кокосовое), банан/ягоды, отруби", allergens: ["орехи", "кокос", "глютен"], note: "Баланс растительных ингредиентов и клетчатки" },
+      { id: "cranberry_tea", name: "Клюквенный чай (400 мл)", category: "Чаи и согревающие", price: 310, isCocktail: false, isHookah: false, available: true, ingredients: "Клюква 50 г, апельсин 60 г, лимон 50 г, апельсиновый сок 40 мл, сахарный сироп 50 мл, корица, кипяток 400 мл", allergens: ["цитрус"], note: "Настаивается 15 мин • 47 ккал/100 г" },
+      { id: "hot_citrus_tea", name: "Горячий цитрус", category: "Чаи и согревающие", price: 320, isCocktail: false, isHookah: false, available: true, ingredients: "Каркаде 6 г, грейпфрут, апельсин, лимон, мёд 40 г, кипяток", allergens: ["цитрус", "мёд"], note: "Яркий цитрусово-ягодный настой" },
+      { id: "transsib_tea", name: "Транссибирский экспресс", category: "Чаи и согревающие", price: 350, isCocktail: false, isHookah: false, available: true, ingredients: "Облепиха 100 г, апельсиновый сок 200 мл, сок имбиря 40 мл, лимонный сок 40 мл, мёд 40 г", allergens: ["цитрус", "мёд"], note: "Облепиха, имбирь и цитрусы" },
+      { id: "ginger_tea", name: "Имбирный чай (400 мл)", category: "Чаи и согревающие", price: 340, isCocktail: false, isHookah: false, available: true, ingredients: "Апельсин 200 г, лайм 60 г, сок имбиря 80 мл, мёд 100 мл, мята, кипяток 400 мл", allergens: ["цитрус", "мёд"], note: "Пряный согревающий чай с мятой" },
+      { id: "mulled_cherry", name: "Безалкогольный глинтвейн", category: "Чаи и согревающие", price: 360, isCocktail: false, isHookah: false, available: true, ingredients: "Вишнёвый сок 300 мл, смородиновый сироп 40 мл, мёд 40 г, корица, гвоздика, бадьян, яблоко, цитрусы", allergens: ["цитрус", "мёд"], note: "Пряный напиток на вишнёвом соке" },
+      { id: "hookah_classic", name: "Кальян классический", category: "Кальяны", price: 1350, isCocktail: false, isHookah: true, available: true, ingredients: "Табачная смесь на выбор (фрукты, ягоды, цитрусы, мята, миксы), забивка и угли включены", allergens: ["никотин"], note: "Диапазон 1200–1500 ₽" },
+      { id: "hookah_herbal", name: "Кальян бестабачный", category: "Кальяны", price: 1500, isCocktail: false, isHookah: true, available: true, ingredients: "Растительные волокна (чай, свёкла, кукурузные рыльца), без никотина, забивка и угли включены", allergens: [], note: "Без никотина • Диапазон 1400–1600 ₽" },
+      { id: "hookah_author", name: "Авторский микс кальянщика", category: "Кальяны", price: 1700, isCocktail: false, isHookah: true, available: true, ingredients: "Индивидуальный подбор вкусов от мастера, забивка и угли включены", allergens: ["никотин"], note: "Фирменный микс" }
+    ];
+
+    const CATEGORIES = [
+      "Все", "Коктейли", "Авторские коктейли", "Холодный кофе",
+      "Лимонады", "Милкшейки", "Чаи и согревающие", "Кальяны"
+    ];
+
+    const ALLERGENS = [
+      { id: "мёд", label: "Без мёда" },
+      { id: "лактоза", label: "Без лактозы" },
+      { id: "цитрус", label: "Без цитрусов" },
+      { id: "орехи", label: "Без орехов" },
+      { id: "глютен", label: "Без глютена" },
+      { id: "никотин", label: "Без никотина" }
+    ];
+
+    const QUICK_PROMPTS = [
+      "Согревающий чай без мёда",
+      "Что входит в Shaman?",
+      "Кальян новичку без никотина",
+      "Где рядом арендовать сап?"
+    ];
+
+    let state = {
+      category: "Все",
+      excludedAllergens: [],
+      cart: [],
+      tipPercent: 0,
+      spot: "Стол №1 (веранда)",
+      timeMode: "day",
+      orders: [
+        {
+          id: "ORD-101",
+          spot: "Стол №2 (у моря)",
+          items: ["Южный вайб × 1", "Цитрусовый микс × 1"],
+          allergensNote: "Без ограничений",
+          total: 600,
+          status: "Готовится"
+        }
+      ]
+    };
+
+    const menuGrid = document.getElementById("menuGrid");
+    const categoryChips = document.getElementById("categoryChips");
+    const allergyChips = document.getElementById("allergyChips");
+    const chatBox = document.getElementById("chatBox");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const quickPrompts = document.getElementById("quickPrompts");
+    const cartItems = document.getElementById("cartItems");
+    const spotSelect = document.getElementById("spotSelect");
+    const timeSimSelect = document.getElementById("timeSimSelect");
+    const cartSpotLabel = document.getElementById("cartSpotLabel");
+    const tipsRow = document.getElementById("tipsRow");
+    const payBtn = document.getElementById("payBtn");
+    const orderStatusBox = document.getElementById("orderStatusBox");
+
+    function renderFilters() {
+      categoryChips.innerHTML = CATEGORIES.map(cat => `
+        <button type="button" class="chip ${state.category === cat ? "active-cat" : ""}" data-cat="${cat}">${cat}</button>
+      `).join("");
+
+      allergyChips.innerHTML = ALLERGENS.map(al => {
+        const active = state.excludedAllergens.includes(al.id);
+        return `<button type="button" class="chip ${active ? "active-allergy" : ""}" data-allergy="${al.id}">${al.label}</button>`;
+      }).join("");
+    }
+
+    function isDishSafe(dish) {
+      return !dish.allergens.some(a => state.excludedAllergens.includes(a));
+    }
+
+    function renderMenu() {
+      const filtered = MENU_DATA.filter(dish => (state.category === "Все" || dish.category === state.category) && isDishSafe(dish));
+      if (!filtered.length) {
+        menuGrid.innerHTML = `<div class="panel" style="grid-column: 1 / -1;">По выбранным фильтрам позиций не найдено. Снимите один из фильтров.</div>`;
+        return;
+      }
+
+      menuGrid.innerHTML = filtered.map(dish => {
+        const allergenBadges = dish.allergens.length
+          ? dish.allergens.map(a => `<span class="tag warn">Аллерген/метка: ${a}</span>`).join("")
+          : `<span class="tag">Без отмеченных аллергенов</span>`;
+        const stopBadge = !dish.available ? `<span class="tag stop">В стоп-листе</span>` : "";
+
+        return `
+          <article class="dish-card ${!dish.available ? "unavailable" : ""}">
+            <div>
+              <div class="dish-top">
+                <div>
+                  <div class="dish-cat">${dish.category}</div>
+                  <h3 class="dish-title">${dish.name}</h3>
+                </div>
+                <div class="dish-price">${dish.price} ₽</div>
+              </div>
+              <p class="dish-desc" style="margin-top:8px;"><strong>Состав:</strong> ${dish.ingredients}</p>
+              <p class="dish-desc" style="margin-top:4px;">${dish.note}</p>
+            </div>
+            <div>
+              <div class="tags" style="margin-bottom:10px;">${stopBadge}${allergenBadges}</div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-primary" ${!dish.available ? "disabled" : ""} onclick="addToCart('${dish.id}')">
+                  ${dish.available ? "+ В счёт" : "Закончилось"}
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="askAboutDish('${dish.name.replace(/'/g, "\\'")}')">
+                  Спросить ИИ
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function addToCart(dishId) {
+      const dish = MENU_DATA.find(d => d.id === dishId);
+      if (!dish || !dish.available) return;
+      const existing = state.cart.find(item => item.id === dishId);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ id: dish.id, qty: 1 });
+      renderCart();
+    }
+
+    function changeQty(dishId, delta) {
+      const idx = state.cart.findIndex(item => item.id === dishId);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      renderCart();
+    }
+
+    function calculateTotals() {
+      let subtotal = 0;
+      let hookahSum = 0;
+      const cocktailPrices = [];
+
+      state.cart.forEach(entry => {
+        const dish = MENU_DATA.find(d => d.id === entry.id);
+        if (!dish) return;
+        subtotal += dish.price * entry.qty;
+        if (dish.isHookah) hookahSum += dish.price * entry.qty;
+        if (dish.isCocktail) {
+          for (let i = 0; i < entry.qty; i++) cocktailPrices.push(dish.price);
+        }
+      });
+
+      let cocktailDiscount = 0;
+      if (cocktailPrices.length >= 3) {
+        cocktailPrices.sort((a, b) => a - b);
+        const freeCount = Math.floor(cocktailPrices.length / 3);
+        for (let i = 0; i < freeCount; i++) cocktailDiscount += cocktailPrices[i];
+      }
+
+      const hookahDiscount = state.timeMode === "day" ? Math.round(hookahSum * 0.1) : 0;
+      const afterDiscounts = Math.max(0, subtotal - cocktailDiscount - hookahDiscount);
+      const tipAmount = Math.round(afterDiscounts * (state.tipPercent / 100));
+      const total = afterDiscounts + tipAmount;
+
+      return { subtotal, cocktailDiscount, hookahDiscount, tipAmount, total };
+    }
+
+    function renderCart() {
+      cartSpotLabel.textContent = `Точка: ${state.spot} • ${state.timeMode === "day" ? "До 17:00 (действует −10% на кальяны)" : "Вечерний режим"}`;
+
+      if (!state.cart.length) {
+        cartItems.innerHTML = `<div class="panel-sub" style="margin-bottom:0;">Счёт пока пуст — добавьте напиток или кальян из меню либо через чат с ИИ.</div>`;
+      } else {
+        cartItems.innerHTML = state.cart.map(entry => {
+          const dish = MENU_DATA.find(d => d.id === entry.id);
+          return `
+            <div class="cart-row">
+              <div>
+                <strong>${dish.name}</strong>
+                <div style="font-size:12px; color:var(--ink-muted);">${dish.price} ₽ за шт.</div>
+              </div>
+              <div class="qty-controls">
+                <button type="button" class="qty-btn" onclick="changeQty('${dish.id}', -1)">−</button>
+                <span>${entry.qty}</span>
+                <button type="button" class="qty-btn" onclick="changeQty('${dish.id}', 1)">+</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const { subtotal, cocktailDiscount, hookahDiscount, tipAmount, total } = calculateTotals();
+      document.getElementById("subtotalText").textContent = `${subtotal} ₽`;
+
+      const cLine = document.getElementById("cocktailPromoLine");
+      cLine.style.display = cocktailDiscount > 0 ? "flex" : "none";
+      document.getElementById("cocktailDiscountText").textContent = `−${cocktailDiscount} ₽`;
+
+      const hLine = document.getElementById("hookahPromoLine");
+      hLine.style.display = hookahDiscount > 0 ? "flex" : "none";
+      document.getElementById("hookahDiscountText").textContent = `−${hookahDiscount} ₽`;
+
+      document.getElementById("tipText").textContent = `${tipAmount} ₽`;
+      document.getElementById("totalText").textContent = `${total} ₽`;
+    }
+
+    function addMessage(sender, text, recommendedIds = []) {
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+      let recsHtml = "";
+      if (recommendedIds.length) {
+        recsHtml = `<div class="rec-list">` + recommendedIds.map(id => {
+          const d = MENU_DATA.find(item => item.id === id);
+          if (!d) return "";
+          return `
+            <div class="rec-item">
+              <span><strong>${d.name}</strong> — ${d.price} ₽</span>
+              <button type="button" class="btn btn-primary" style="padding:5px 9px; font-size:11px;" ${!d.available ? "disabled" : ""} onclick="addToCart('${d.id}')">
+                ${d.available ? "+ В счёт" : "Нет"}
+              </button>
+            </div>
+          `;
+        }).join("") + `</div>`;
+      }
+      div.innerHTML = text + recsHtml;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function generateAiReply(query) {
+      const q = query.toLowerCase();
+      if (q.includes("сап") || q.includes("доск") || q.includes("прокат")) {
+        return {
+          text: "Совсем рядом на центральном пляже работает пункт проката «Волна» — там есть сапборды, катамараны и шезлонги. А из интересного рядом: набережная, скала Киселёва, дольмены и аквапарк.",
+          recs: ["citrus_mix", "mojito"]
+        };
+      }
+      if (q.includes("мёд") || q.includes("мед")) {
+        return {
+          text: "Если избегаете мёд, из согревающих напитков безопасен Клюквенный чай (400 мл) — он идёт на ягодах, цитрусах и сахарном сиропе без мёда.",
+          recs: ["cranberry_tea"]
+        };
+      }
+      if (q.includes("кальян") || q.includes("новичок") || q.includes("никотин")) {
+        return {
+          text: "Новичкам и тем, кто не хочет никотин, отлично подойдёт бестабачный кальян на растительных волокнах — мягкий дым и яркий вкус без горечи. До 17:00 на кальяны действует скидка 10%.",
+          recs: ["hookah_herbal", "berry_lemonade"]
+        };
+      }
+      if (q.includes("shaman") || q.includes("шаман")) {
+        return {
+          text: "Shaman — наш авторский цитрусово-пряный микс: грейпфрутовый дистиллят, кордиал из розового перца, красный биттер, тоник и цедра. Отлично участвует в акции «2 + 1» на коктейли.",
+          recs: ["shaman", "yuzhny_vaib_mix"]
+        };
+      }
+      const safeAvailable = MENU_DATA.filter(d => d.available && isDishSafe(d));
+      return {
+        text: "Подобрал для вас подходящие позиции из актуального меню с учётом ваших фильтров.",
+        recs: safeAvailable.slice(0, 2).map(d => d.id)
+      };
+    }
+
+    function askAboutDish(dishName) {
+      const dish = MENU_DATA.find(d => d.name === dishName);
+      if (!dish) return;
+      addMessage("user", `Расскажи подробнее про «${dish.name}»`);
+      const allergyInfo = dish.allergens.length ? dish.allergens.join(", ") : "явных аллергенов в карточке нет";
+      addMessage(
+        "ai",
+        `<strong>${dish.name}</strong> (${dish.price} ₽): ${dish.ingredients}. Пометка по аллергенам: ${allergyInfo}.`,
+        [dish.id]
+      );
+    }
+
+    function renderBarmanSection() {
+      const ordersContainer = document.getElementById("barmanOrdersList");
+      if (!state.orders.length) {
+        ordersContainer.innerHTML = `<div class="panel-sub">Пока нет активных заказов.</div>`;
+      } else {
+        ordersContainer.innerHTML = state.orders.map((ord, idx) => `
+          <div class="order-card">
+            <div class="order-head">
+              <span>${ord.id} • ${ord.spot}</span>
+              <span>${ord.total} ₽</span>
+            </div>
+            <div style="font-size:13px; margin-bottom:6px;">${ord.items.join(", ")}</div>
+            <div style="font-size:12px; color:var(--ink-muted); margin-bottom:8px;">Ограничения: ${ord.allergensNote}</div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <span class="tag">${ord.status}</span>
+              <select onchange="updateOrderStatus(${idx}, this.value)">
+                <option value="Новый" ${ord.status === "Новый" ? "selected" : ""}>Новый</option>
+                <option value="Готовится" ${ord.status === "Готовится" ? "selected" : ""}>Готовится</option>
+                <option value="Выдан" ${ord.status === "Выдан" ? "selected" : ""}>Выдан</option>
+              </select>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("stopListContainer").innerHTML = MENU_DATA.map(dish => `
+        <div class="stop-row">
+          <div>
+            <strong>${dish.name}</strong>
+            <span style="font-size:12px; color:var(--ink-muted);"> (${dish.category})</span>
+          </div>
+          <button
+            type="button"
+            class="btn ${dish.available ? "btn-secondary" : "btn-primary"}"
+            style="padding:6px 10px; font-size:12px;"
+            onclick="toggleStopList('${dish.id}')"
+          >
+            ${dish.available ? "В стоп-лист" : "Вернуть в меню"}
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function updateOrderStatus(index, newStatus) {
+      if (!state.orders[index]) return;
+      state.orders[index].status = newStatus;
+      renderBarmanSection();
+    }
+
+    function toggleStopList(dishId) {
+      const dish = MENU_DATA.find(d => d.id === dishId);
+      if (!dish) return;
+      dish.available = !dish.available;
+      renderMenu();
+      renderBarmanSection();
+    }
+
+    categoryChips.addEventListener("click", e => {
+      const btn = e.target.closest("[data-cat]");
+      if (!btn) return;
+      state.category = btn.dataset.cat;
+      renderFilters();
+      renderMenu();
+    });
+
+    allergyChips.addEventListener("click", e => {
+      const btn = e.target.closest("[data-allergy]");
+      if (!btn) return;
+      const al = btn.dataset.allergy;
+      state.excludedAllergens = state.excludedAllergens.includes(al)
+        ? state.excludedAllergens.filter(x => x !== al)
+        : [...state.excludedAllergens, al];
+      renderFilters();
+      renderMenu();
+    });
+
+    spotSelect.addEventListener("change", () => {
+      state.spot = spotSelect.value;
+      renderCart();
+    });
+
+    timeSimSelect.addEventListener("change", () => {
+      state.timeMode = timeSimSelect.value;
+      renderCart();
+    });
+
+    tipsRow.addEventListener("click", e => {
+      const btn = e.target.closest(".tip-btn");
+      if (!btn) return;
+      state.tipPercent = Number(btn.dataset.tip);
+      document.querySelectorAll(".tip-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderCart();
+    });
+
+    chatForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const val = chatInput.value.trim();
+      if (!val) return;
+      addMessage("user", val);
+      chatInput.value = "";
+      const reply = generateAiReply(val);
+      setTimeout(() => addMessage("ai", reply.text, reply.recs), 200);
+    });
+
+    quickPrompts.innerHTML = QUICK_PROMPTS.map(p => `<button type="button" class="quick-btn" data-q="${p}">${p}</button>`).join("");
+    quickPrompts.addEventListener("click", e => {
+      const btn = e.target.closest("[data-q]");
+      if (!btn) return;
+      const q = btn.dataset.q;
+      addMessage("user", q);
+      const reply = generateAiReply(q);
+      setTimeout(() => addMessage("ai", reply.text, reply.recs), 200);
+    });
+
+    payBtn.addEventListener("click", () => {
+      if (!state.cart.length) {
+        orderStatusBox.innerHTML = `<div class="status-banner">Сначала добавьте хотя бы одну позицию в счёт.</div>`;
+        return;
+      }
+      const { total } = calculateTotals();
+      const orderNum = "ORD-" + Math.floor(102 + Math.random() * 890);
+      const itemsText = state.cart.map(entry => {
+        const d = MENU_DATA.find(x => x.id === entry.id);
+        return `${d.name} × ${entry.qty}`;
+      });
+      const allergiesLabel = state.excludedAllergens.length
+        ? "Без: " + state.excludedAllergens.join(", ")
+        : "Без ограничений";
+
+      state.orders.unshift({
+        id: orderNum,
+        spot: state.spot,
+        items: itemsText,
+        allergensNote: allergiesLabel,
+        total,
+        status: "Новый"
+      });
+
+      orderStatusBox.innerHTML = `
+        <div class="status-banner">
+          <strong>Оплата прошла (демо СБП) • Заказ ${orderNum}</strong><br/>
+          Сумма: <strong>${total} ₽</strong> • Точка: ${state.spot}. Заказ передан на экран бармена.
+        </div>
+      `;
+
+      state.cart = [];
+      renderCart();
+      renderBarmanSection();
+    });
+
+    document.getElementById("addTestOrderBtn").addEventListener("click", () => {
+      state.orders.unshift({
+        id: "ORD-" + Math.floor(200 + Math.random() * 700),
+        spot: "Пляж • Шезлонг А-3",
+        items: ["Мохито × 1", "Кальян бестабачный × 1"],
+        allergensNote: "Без мёда",
+        total: 1620,
+        status: "Новый"
+      });
+      renderBarmanSection();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const isGuest = tab.dataset.tab === "guest";
+        document.getElementById("guestSection").classList.toggle("hidden", !isGuest);
+        document.getElementById("barmanSection").classList.toggle("hidden", isGuest);
+        renderBarmanSection();
+      });
+    });
+
+    addMessage(
+      "ai",
+      "Привет! Это «Южный вайб». Подскажу состав напитков и кальянов, учту аллергии и помогу собрать заказ на столик или прямо к шезлонгу.",
+      ["yuzhny_vaib_mix", "bumble"]
+    );
+    renderFilters();
+    renderMenu();
+    renderCart();
+    renderBarmanSection();
+  </script>
+</body>
+</html>
