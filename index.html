@@ -4,7 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ЮЖНЫЙ ВАЙБ — Лаунж-бар и ИИ-официант</title>
-  <style>
+  button,
+.btn,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, opacity 0.12s ease, background-color 0.12s ease;
+}
+
+button:active,
+.btn:active,
+[role="button"]:active {
+  transform: scale(0.96);
+  opacity: 0.88;
+}<style>
     :root {
       --sand-bg: #f6f1e7;
       --linen-card: #fcfaf5;
