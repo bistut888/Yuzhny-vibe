@@ -4,51 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ЮЖНЫЙ ВАЙБ — Лаунж-бар и ИИ-официант</title>
-  button,
-.btn,
-[role="button"] {
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.08s ease, opacity 0.12s ease, background-color 0.12s ease;
-}
-
-button:active,
-.btn:active,
-[role="button"]:active {
-  transform: scale(0.96);
-  opacity: 0.88;
-}/* Состояние подтверждения на самой кнопке */
-button.is-added,
-.btn.is-added {
-  background-color: #4f6f52 !important;
-  color: #f8f5ef !important;
-  border-color: #4f6f52 !important;
-  box-shadow: 0 0 0 4px rgba(79, 111, 82, 0.22);
-  transform: scale(0.98);
-}
-
-/* Всплывающее уведомление внизу экрана */
-.cart-toast {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  transform: translate(-50%, 16px);
-  background: #2f2a24;
-  color: #f8f5ef;
-  padding: 10px 18px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 500;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.18s ease, transform 0.18s ease;
-  z-index: 9999;
-  white-space: nowrap;
-}
-
-.cart-toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}<style>
+  <style>
     :root {
       --sand-bg: #f6f1e7;
       --linen-card: #fcfaf5;
@@ -774,39 +730,7 @@ button.is-added,
     </section>
   </div>
 
-  (function () {
-  const toast = document.createElement('div');
-  toast.className = 'cart-toast';
-  document.body.appendChild(toast);
-  let toastTimer;
-
-  function showToast(text) {
-    toast.textContent = text;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 1400);
-  }
-
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button, .btn, [role="button"]');
-    if (!btn) return;
-
-    const label = btn.textContent.trim();
-    if (!/в счёт|добавить|\+/i.test(label) || btn.dataset.busy === '1') return;
-
-    const originalHTML = btn.innerHTML;
-    btn.dataset.busy = '1';
-    btn.classList.add('is-added');
-    btn.textContent = '✓ Добавлено';
-    showToast('Позиция добавлена в счёт');
-
-    setTimeout(() => {
-      btn.innerHTML = originalHTML;
-      btn.classList.remove('is-added');
-      delete btn.dataset.busy;
-    }, 900);
-  });
-})();<script>
+  <script>
     const MENU_DATA = [
       { id: "mojito", name: "Мохито", category: "Коктейли", price: 270, isCocktail: true, isHookah: false, available: true, ingredients: "Лайм, мята, сахарный сироп, содовая, лёд", allergens: ["цитрус"], note: "Освежающий классический микс" },
       { id: "pina_colada", name: "Пина Колада", category: "Коктейли", price: 310, isCocktail: true, isHookah: false, available: true, ingredients: "Кокосовое молоко, ананасовый сок, кокосовый сироп, долька ананаса", allergens: ["кокос"], note: "Мягкий тропический вкус" },
